@@ -55,7 +55,7 @@ Anything that can be a pure function (sorting, distance, price formatting, theme
 ## 8. Animation
 
 - Reanimated shared values and worklets only. No JS-thread loops on animation frames.
-- Every animation checks reduced motion via `src/shared/motion/timings.ts`.
+- Every animation checks reduced motion through `src/shared/motion`: use `useReduceMotion()` to skip an animation entirely (Rive, multi-step sequences), and `resolveDuration()` from `timings.ts` to collapse a Reanimated duration to zero.
 - Rive is used only for the hand wave and the globe, as specified.
 
 ## 9. Native

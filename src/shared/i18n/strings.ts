@@ -1,7 +1,7 @@
 export const strings = {
   splash: {
     title: 'Travel',
-    tagline: 'Find your next\nadventure',
+    tagline: 'Find Your Dream\nDestination With Us',
   },
   home: {
     greeting: 'Hi, {name}',

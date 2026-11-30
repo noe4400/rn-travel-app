@@ -1,0 +1,18 @@
+# The splash plays its lap and clears on its own, leaving the Home tab ready to use.
+# This is the check that the app never gets stuck on the splash.
+#
+# Not covered, and checked by hand: how the animation looks. Maestro cannot see the screen while
+# Rive animates, and docs/engineering-rules.md (rule 7) leaves visuals and animation out of Maestro.
+appId: com.noe4400.travel-app
+---
+- launchApp:
+    clearState: true
+# The app underneath is hidden from accessibility while the splash is up, so tab-home
+# only appears once the splash has cleared.
+- extendedWaitUntil:
+    visible:
+      id: tab-home
+    timeout: 30000
+- assertVisible:
+    id: tab-home
+    selected: true

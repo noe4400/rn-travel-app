@@ -3,6 +3,12 @@ appId: com.noe4400.travel-app
 ---
 - launchApp:
     clearState: true
+# The splash covers the app, and hides it from accessibility, until its plane has cleared the
+# screen. The tab bar only becomes visible then, so wait for it: tapping earlier would hit the splash.
+- extendedWaitUntil:
+    visible:
+      id: tab-home
+    timeout: 30000
 - assertVisible:
     id: tab-home
     selected: true
