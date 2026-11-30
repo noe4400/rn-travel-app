@@ -37,6 +37,7 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.1.0",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
@@ -53,7 +54,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
-    "e2e": "maestro test e2e/"
+    "e2e": "maestro test e2e/",
+    "rive:build": "rive rive/splash-globe --publish && cp rive/splash-globe/build/splash-globe.riv assets/rive/splash-globe.riv"
   },
   "private": true
 }

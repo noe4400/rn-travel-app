@@ -1,0 +1,163 @@
+<Rive version="1" kind="fragment">
+    <!--
+        Splash globe: a white outline globe with a paper plane that flies one lap
+        around it, leaving a dashed trail. The lap ends with the plane back at the
+        start of the orbit, still visible; the host (React) continues from there by
+        growing a plane-shaped window from that exact spot (see planeHole.ts).
+
+        Host contract (React Native reads these by name):
+          view model  SplashGlobe
+            fly   trigger  host fires it; starts the flight
+            done  trigger  the file fires it when the lap has finished (plane at the orbit start)
+
+        The globe is 50 units wide in a 200x200 artboard, so the orbit has room
+        to extend well past it. The host sizes the view 4x the globe it replaces.
+    -->
+    <Artboard defaultStateMachineId="0:7" viewModelId="0:40" viewModelInstanceId="0:41" styleId="0:5" width="200" height="200" name="SplashGlobe" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <!-- Drawn first = on top. Plane above the trail above the globe. -->
+
+        <Shape x="0" y="0" opacity="0" name="Plane" id="0:30">
+            <FollowPathConstraint targetId="0:20" orient="true" distance="0" name="Follow Orbit" id="0:31"/>
+            <PointsPath isClosed="true" isClockwise="true" name="Plane Path">
+                <StraightVertex x="9" y="0" radius="1"/>
+                <StraightVertex x="-6" y="6" radius="1"/>
+                <StraightVertex x="-2.5" y="0"/>
+                <StraightVertex x="-6" y="-6" radius="1"/>
+            </PointsPath>
+            <Fill name="Fill">
+                <SolidColor colorValue="FFFFFFFF" name="Color"/>
+            </Fill>
+        </Shape>
+
+        <Shape x="100" y="100" rotation="-0.45" name="Orbit" id="0:20">
+            <Ellipse width="170" height="64" name="Orbit Path"/>
+            <Stroke thickness="2" cap="round" name="Trail">
+                <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                <TrimPath start="0" end="0" name="Trim" id="0:21"/>
+                <DashPath name="Dashes">
+                    <Dash length="7"/>
+                    <Dash length="6"/>
+                </DashPath>
+            </Stroke>
+        </Shape>
+
+        <Shape x="100" y="100" name="Globe" id="0:50">
+            <Ellipse width="50" height="50" name="Outline"/>
+            <Stroke thickness="2.5" cap="round" name="Stroke">
+                <SolidColor colorValue="FFFFFFFF" name="Color"/>
+            </Stroke>
+        </Shape>
+        <Shape x="100" y="100" name="Meridian" id="0:51">
+            <Ellipse width="22.5" height="50" name="Meridian Path"/>
+            <Stroke thickness="2.5" cap="round" name="Stroke">
+                <SolidColor colorValue="FFFFFFFF" name="Color"/>
+            </Stroke>
+        </Shape>
+        <Shape x="100" y="100" name="Lines" id="0:52">
+            <PointsPath name="Equator">
+                <StraightVertex x="-25" y="0"/>
+                <StraightVertex x="25" y="0"/>
+            </PointsPath>
+            <PointsPath name="Parallel North">
+                <StraightVertex x="-20" y="-12.5"/>
+                <StraightVertex x="20" y="-12.5"/>
+            </PointsPath>
+            <PointsPath name="Parallel South">
+                <StraightVertex x="-20" y="12.5"/>
+                <StraightVertex x="20" y="12.5"/>
+            </PointsPath>
+            <Stroke thickness="2" cap="round" name="Stroke">
+                <SolidColor colorValue="FFFFFFFF" name="Color"/>
+            </Stroke>
+        </Shape>
+
+        <StateMachine name="Splash" id="0:7">
+            <StateMachineLayer name="Flight" id="0:8">
+                <EntryState>
+                    <StateTransition stateToId="0:12"/>
+                </EntryState>
+
+                <!-- Rest: plane hidden, trail not drawn. Waits for the host's `fly`. -->
+                <AnimationState x="200" y="0" animationId="0:6" id="0:12">
+                    <StateTransition stateToId="0:13">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="0:40-0:42" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+
+                <!-- One lap. Leaves as soon as the timeline has played through. -->
+                <AnimationState x="400" y="0" animationId="0:9" id="0:13">
+                    <StateTransition stateToId="0:14" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+
+                <!-- Finished: tells the host. -->
+                <AnimationState x="600" y="0" animationId="0:10" id="0:14">
+                    <StateMachineFireTrigger viewModelPathIds="0:40-0:43" occursValue="atStart"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation loopValue="oneShot" duration="1" name="Idle" id="0:6"/>
+        <LinearAnimation loopValue="oneShot" duration="1" name="Done" id="0:10"/>
+
+        <LinearAnimation loopValue="oneShot" duration="132" name="Fly" id="0:9">
+            <!-- Plane: fade in, ride the orbit once, and stay at the end of the lap. -->
+            <KeyedObject objectId="0:30">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="6" interpolationType="linear"/>
+                </KeyedProperty>
+                <!-- Depth cue: smaller on the back half of the orbit, full size on the front. -->
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="0.75" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.75" frame="28" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.1" frame="44" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.1" frame="78" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.75" frame="94" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="0.75" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.75" frame="28" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.1" frame="44" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.1" frame="78" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.75" frame="94" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:31">
+                <KeyedProperty property="distance">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.45" y1="0" x2="0.35" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="132" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <!-- Trail: drawn on at exactly the plane's pace (same keys as distance). -->
+            <KeyedObject objectId="0:21">
+                <KeyedProperty property="end">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.45" y1="0" x2="0.35" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="132" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="0:41" name="SplashGlobe" id="0:40">
+        <ViewModelPropertyTrigger name="fly" id="0:42"/>
+        <ViewModelPropertyTrigger name="done" id="0:43"/>
+
+        <ViewModelInstance exports="true" name="Default" id="0:41">
+            <ViewModelInstanceTrigger viewModelPropertyId="0:42"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:43"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

@@ -31,6 +31,12 @@ module.exports = defineConfig([
               from: './src/features',
               except: ['./navigation'],
             },
+            {
+              target: './src/features/splash',
+              from: './src/features',
+              except: ['./splash'],
+              message: 'A feature may only import another feature through its index (docs/engineering-rules.md, Boundaries).',
+            },
             // Add one zone per feature once it exists, for example:
             // {
             //   target: './src/features/home',
