@@ -12,6 +12,7 @@ export type Tokens = {
   overlay: string;
   gradientStart: string;
   gradientEnd: string;
+  shadow: string;
 };
 
 const light = {
@@ -28,6 +29,7 @@ const light = {
   overlay: 'rgba(29, 29, 29, 0.4)',
   gradientStart: '#0172B2',
   gradientEnd: '#001645',
+  shadow: '#000000',
 } satisfies Tokens;
 
 const dark = {
@@ -44,6 +46,7 @@ const dark = {
   overlay: 'rgba(29, 29, 29, 0.4)',
   gradientStart: '#0172B2',
   gradientEnd: '#001645',
+  shadow: '#000000',
 } satisfies Tokens;
 
 export const tokens = { light, dark } as const;
@@ -86,4 +89,13 @@ export const sizes = {
   iconSetting: 24,
   heartButton: 44,
   activeDot: 8,
+  tabIcon: 26,
+  tabIconStroke: 1.8,
+  tabIconLift: 3,
+  tabIconSquash: 0.75,
+  tabBarHeight: 64,
+} as const;
+
+export const shadows = {
+  tabBar: { offsetY: -2, opacity: 0.08, radius: 12, elevation: 8 },
 } as const;

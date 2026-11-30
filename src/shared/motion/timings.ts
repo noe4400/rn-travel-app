@@ -5,7 +5,9 @@ export const durations = {
 } as const;
 
 export const springs = {
-  dot: { damping: 15, stiffness: 180, mass: 1 },
+  dot: { damping: 9, stiffness: 220, mass: 0.8 },
+  iconPop: { damping: 8, stiffness: 260, mass: 0.7 },
+  iconLift: { damping: 14, stiffness: 200, mass: 0.9 },
 } as const;
 
 /** Returns 0 when the user prefers reduced motion, so animations jump to the end state. */
