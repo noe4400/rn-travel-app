@@ -10,6 +10,12 @@ export const strings = {
     popularPlaces: 'Popular places',
     viewAll: 'View all',
   },
+  tabs: {
+    home: 'Home',
+    history: 'History',
+    favorites: 'Favorites',
+    profile: 'Profile',
+  },
   details: {
     bookNow: 'Book Now',
   },

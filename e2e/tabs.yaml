@@ -1,0 +1,31 @@
+# Switching tabs moves the selected state. The dot animation is checked by hand.
+appId: com.noe4400.travel-app
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: tab-home
+    selected: true
+- tapOn:
+    id: tab-favorites
+- assertVisible:
+    id: tab-favorites
+    selected: true
+- assertVisible:
+    id: tab-home
+    selected: false
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: tab-profile
+    selected: true
+- tapOn:
+    id: tab-history
+- assertVisible:
+    id: tab-history
+    selected: true
+- tapOn:
+    id: tab-home
+- assertVisible:
+    id: tab-home
+    selected: true

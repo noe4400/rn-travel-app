@@ -8,11 +8,6 @@ module.exports = defineConfig([
     ignores: [
       'dist/*',
       '.expo/*',
-      // TODO(Task 0): Expo starter template code, replaced by src/shared and src/features.
-      // Remove these three entries when the folders are deleted.
-      'src/components/**',
-      'src/constants/**',
-      'src/hooks/**',
     ],
   },
   {
@@ -30,6 +25,11 @@ module.exports = defineConfig([
               target: './src/shared',
               from: './src/features',
               message: 'Shared code must not import from a feature (docs/engineering-rules.md, Boundaries).',
+            },
+            {
+              target: './src/features/navigation',
+              from: './src/features',
+              except: ['./navigation'],
             },
             // Add one zone per feature once it exists, for example:
             // {
