@@ -214,6 +214,17 @@ git commit -m "docs: add repo engineering rules and lint boundaries"
 
 **Branch:** `feat/foundation`
 
+
+**Status: implemented, not yet committed (Step 11 pending).** Notes from the build:
+
+- Installed `@expo-google-fonts/montserrat` and `@expo-google-fonts/inter` too, so all five families from the design are loaded (Step 1 listed three). `fontMap` also has Montserrat Bold, Roboto SemiBold.
+- `tsconfig.json` now sets `"types": ["jest"]`: TypeScript 6 no longer auto-includes `@types/*`, so test files failed to typecheck without it.
+- Places use a single placeholder image (`splash-icon.png`) until the per-place photos exist. Search for `TODO` in `src/shared/data/places.ts`.
+- Config, copy, and tokens use the defaults from Open Values (David, `$`, km, English). Dark palette values are derived, not from mockups.
+- Verification: `npm test` 9/9 pass, `npx expo lint` clean. `npx tsc --noEmit` has 1 error, in the Expo starter file `src/components/app-tabs.web.tsx` (ref typing), which exists before Task 0. It is not fixed here; the starter `src/components`, `src/constants`, `src/hooks` and their eslint ignores are still in place and go when Task 1 replaces the tab shell.
+- Not done: Step 11 commit, and a check of the font gate in a development build.
+- Local `pnpm` shim was broken (corepack cache missing `pnpm.cjs`); installs ran with `node ~/.cache/node/corepack/v1/pnpm/12.23.0/bin/pnpm.mjs`.
+
 **Files:**
 - Create: `src/shared/theme/tokens.ts` (light and dark semantic tokens)
 - Create: `src/shared/theme/ThemeProvider.tsx` (system default, override state)
@@ -236,44 +247,44 @@ git commit -m "docs: add repo engineering rules and lint boundaries"
   - `type Place = { id: string; name: string; country: string; region: string; rating: number; durationHours: number; temperatureC: number; price: number; coordinate: { latitude: number; longitude: number }; image: ImageSourcePropType; description: string }`
   - `export const places: Place[]`
 
-- [ ] **Step 1: Install font and gradient packages**
+- [x] **Step 1: Install font and gradient packages**
 
 Run: `npx expo install expo-linear-gradient react-native-svg @expo-google-fonts/lobster @expo-google-fonts/roboto @expo-google-fonts/poppins`
 Expected: packages added with SDK-compatible versions, no errors.
 
-- [ ] **Step 2: Write the token test**
+- [x] **Step 2: Write the token test**
 
 Write a test (or a typed `satisfies` check if no test runner exists) that asserts `tokens.light.background === '#FFFFFF'`, `tokens.dark.background` is black, and both palettes have the same key set. Note: the project has no test runner yet. If Task 0 chooses to add one, add `jest-expo` with `npx expo install jest-expo jest`; otherwise verify with `npx tsc --noEmit`, which enforces identical key sets through `satisfies Record<keyof Tokens, string>`.
 
-- [ ] **Step 3: Implement tokens and ThemeProvider**
+- [x] **Step 3: Implement tokens and ThemeProvider**
 
 Light: background white, surface white, textPrimary black, textMuted gray, accent black, dot red. Dark: background black, surface near-black, textPrimary white, textMuted lighter gray, accent white, dot red. ThemeProvider reads `useColorScheme()` for `system` mode and stores the override in memory (persistence is not in scope).
 
-- [ ] **Step 4: Implement fonts and the root layout gate**
+- [x] **Step 4: Implement fonts and the root layout gate**
 
 `src/shared/fonts/index.ts` exports a `fontMap` with Lobster, Roboto_400Regular, Roboto_500Medium, Poppins_600SemiBold. `src/app/_layout.tsx` keeps the native splash visible until `useFonts(fontMap)` is ready.
 
-- [ ] **Step 5: Implement hardcoded places**
+- [x] **Step 5: Implement hardcoded places**
 
 Five places in `places.ts`, one of them Andes Mountain (South, America, $230, 8 hours, 16°C, 4.5), one Mount Fuji (Tokyo, Japan, 4.8). Coordinates are fixed; use real coordinates for the places.
 
-- [ ] **Step 6: Config, copy, motion modules**
+- [x] **Step 6: Config, copy, motion modules**
 
 Create `app-config.ts`, `strings.ts`, and `timings.ts` with the values from the Open Values section (defaults until answered). Export as `as const` objects. No logic.
 
-- [ ] **Step 7: Repository**
+- [x] **Step 7: Repository**
 
 `PlaceRepository` interface with `list(): Promise<Place[]>` and `getById(id: string): Promise<Place | undefined>`. The hardcoded implementation reads `places.ts`. Add `usePlaces()` and `usePlace(id)` hooks in `src/shared/data/`.
 
-- [ ] **Step 8: Install and configure Jest**
+- [x] **Step 8: Install and configure Jest**
 
 Run: `npx expo install jest-expo jest @types/jest`. Create `jest.config.js` with preset `jest-expo`. Add `"test": "jest"` and `"e2e": "maestro test e2e/"` to `package.json`.
 
-- [ ] **Step 9: Write the Jest tests**
+- [x] **Step 9: Write the Jest tests**
 
 Tests: token key parity (light and dark have identical keys), `PlaceRepository.getById` returns the place or undefined, `list` returns all places. Run `npm test` (or `pnpm test`); both are expected to pass.
 
-- [ ] **Step 10: Verify**
+- [x] **Step 10: Verify**
 
 Run: `npx tsc --noEmit`, `npx expo lint`, and `npm test`
 Expected: all pass with no errors.
