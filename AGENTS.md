@@ -1,5 +1,7 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+Repo rules for code, structure, and tests: `docs/engineering-rules.md`. Read it before writing code.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
@@ -10,10 +12,10 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+This project uses **pnpm** (`pnpm-lock.yaml`). Use `npx expo ...` for Expo CLI commands; it detects pnpm from the lockfile. Never use bun, yarn, or npm to install packages.
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
+npx expo install <package>  # ALWAYS use instead of pnpm add — resolves SDK-compatible versions (dev deps: npx expo install <package> -- -D)
 npx expo start              # start the dev server
 npx expo lint               # lint
 npx tsc --noEmit            # typecheck
@@ -29,13 +31,25 @@ Run lint and typecheck before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
-## Building with EAS
+## Development builds (local)
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
+Do not trigger EAS builds to test changes. When a newly installed dependency has native code, or `app.json` / a config plugin changes, make a new development build locally:
+
+```bash
+npx expo prebuild --clean   # regenerate ios/ and android/ from app.json and config plugins
+npx expo run:ios            # or: npx expo run:android
+```
+
+`ios/` and `android/` are gitignored build output: regenerate them with prebuild, never edit them by hand. Run prebuild again after every native dependency or config change.
+Docs: https://docs.expo.dev/workflow/prebuild.md
+
+## EAS (release only)
+
+Use EAS only for cloud release work: `eas submit` and `eas update`, or `eas build` for release builds when the user asks. Run it as `npx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a new local development build: `npx expo prebuild --clean`, then `npx expo run:ios|android`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md

@@ -14,7 +14,7 @@
 
 - Install packages with `npx expo install <package>` only; the project uses pnpm, so do not add dependencies with pnpm directly.
 - Do not create or hand-edit `ios/` or `android/`; configure native behavior through `app.json` and config plugins.
-- Rive and `expo-location` need a development build; Expo Go is not enough. Use `npx expo run:ios` or `eas build --profile development`.
+- Rive and `expo-location` need a development build; Expo Go is not enough. Make it locally: `npx expo prebuild --clean`, then `npx expo run:ios` (or `run:android`); do not use EAS builds for testing.
 - Every screen works in light and dark themes. Components use semantic tokens only, never raw hex values.
 - Hardcoded places use fixed coordinates and local image assets, so the showcase works offline.
 - Splash gradient: `#0172B2` at 0% to `#001645` at 100%, top to bottom, both themes.
