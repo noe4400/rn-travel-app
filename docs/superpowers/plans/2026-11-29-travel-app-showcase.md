@@ -73,8 +73,8 @@
 
 - **Jest with `jest-expo`** (unit and hook tests). Colocated `*.test.ts(x)` files. Covers: token key parity between light and dark, repository `getById` and `list`, distance sort, price formatting, theme resolution, `useSortedPlaces`. Added in Task 0.
 - **Maestro** (end-to-end, on the development build). Flows in `e2e/`, one file per user journey, `appId` taken from `app-config.ts`:
-  - `e2e/splash.yaml`: splash shows the tagline.
-  - `e2e/tabs.yaml`: switching tabs moves the active state.
+  - `e2e/splash-to-home.yaml` (exists): the splash clears on its own and Home is selected. The tagline and animation are checked by hand.
+  - `e2e/tabs.yaml` (exists): switching tabs moves the selected state.
   - `e2e/nearby-denied.yaml`: deny the location prompt, the explanation and settings button appear, the list still renders.
   - `e2e/details-book.yaml`: open a card, read the stats, press Book Now.
   - `e2e/favorites-toggle.yaml`: heart on Home appears in Favorites.
@@ -121,7 +121,7 @@ Values the plan needs to remove the remaining hardcodes. Each one has a default 
 
 These are not resolved yet. Each task that depends on one says so and can be started only once it is answered. Tasks not listed here can start now.
 
-- **Q1 Splash navigation** (blocks Task 2 final step only): auto-advance after a delay, or wait for a tap.
+- ~~**Q1 Splash navigation**~~ **Resolved:** the splash is an overlay that plays one lap, then clears on its own (no tap), uncovering the Home tab. It also leaves on reduced motion, load failure, or timeout.
 - **Q2 Details "Details" tab content** (blocks Task 4 tab content).
 - **Q3 Price per person or per trip** (copy only; Task 4 uses "Price" with a placeholder unit until answered).
 - **Q4 Booking flow** (blocks Task 5): the three-step proposal, or something else; design needed.
@@ -139,7 +139,7 @@ These are not resolved yet. Each task that depends on one says so and can be sta
 | 0a Repo rules | none | none (first task, merged before 0) |
 | 0 Foundation | 0a | none |
 | 1 Tab bar | 0 | icon SVGs (placeholders allowed) |
-| 2 Splash | 0 | Q1 for the final navigation step only |
+| 2 Splash | 0 | none (Q1 resolved) |
 | 3 Home | 0, 1 | `.riv` hand-wave file (placeholder allowed until then) |
 | 4 Details | 0, 3 | Q2 (Details tab content), Q3 (price unit) |
 | 5 Booking | 4 | design, Q4 |
@@ -149,13 +149,36 @@ These are not resolved yet. Each task that depends on one says so and can be sta
 | 9 Profile | 8 | Q7, Q8 |
 | 10 Motion | 1, 2, 3, 4, 6 | none (heart toggle needs 6) |
 
-Tasks that can run in parallel once their "Needs" are merged: 1 and 2; 5, 6, and 7 after 4; 8 after 2–4.
+Tasks that can run in parallel once their "Needs" are merged: 5, 6, and 7 after 4; 8 after 2–4.
+
+## Progress
+
+Last updated against `main` at `4c7a963` (after PR #5).
+
+| Task | Status | Merged in |
+|------|--------|-----------|
+| 0a Repo rules | Done | PR #2 |
+| 0 Foundation | Done; per-place photos and a development-build font check are still open | PR #3 |
+| 1 Tab bar | Done; manual development-build check not recorded | PR #4 |
+| 2 Splash | Done (animated Rive splash with plane reveal, see Task 2) | PR #5 |
+| 3 Home | **Next.** Not started; not blocked by a question | none |
+| 4 Details | Not started (needs 3; Q2, Q3 open) | none |
+| 5 Booking | Not started, blocked (design, Q4) | none |
+| 6 Favorites | Not started, blocked (design, Q6) | none |
+| 7 History | Not started, blocked (design, Q5) | none |
+| 8 Dark mode pass | Not started, blocked (Q7) | none |
+| 9 Profile | Not started, blocked (Q7, Q8) | none |
+| 10 Motion | Not started (needs 1–4 and 6) | none |
+
+Maestro flows in `e2e/`: `tabs.yaml` and `splash-to-home.yaml` exist. `nearby-denied`, `details-book` and `favorites-toggle` come with Tasks 3, 4 and 6.
 
 ---
 
 ### Task 0a: Repo rules (coding, structure, testing)
 
 **Branch:** `feat/repo-rules` (from `main`; merged before Task 0 starts)
+
+**Status: done, merged in PR #2.**
 
 **Files:**
 - Create: `docs/engineering-rules.md` (the rules, below)
@@ -167,7 +190,7 @@ Tasks that can run in parallel once their "Needs" are merged: 1 and 2; 5, 6, and
 - Consumes: none
 - Produces: the rules document, which every later task links to in its review
 
-- [ ] **Step 1: Write `docs/engineering-rules.md`** with these sections:
+- [x] **Step 1: Write `docs/engineering-rules.md`** with these sections:
 
   1. **Structure.** Routes live only in `src/app/`, and each route file is a thin wrapper that renders a feature screen. Features live in `src/features/<name>/` with `components/`, `hooks/`, `data/` (only when a feature owns data), an `index.ts` that is the feature's public API, and colocated tests. Shared code lives in `src/shared/`.
   2. **Boundaries.** A feature imports from `src/shared/` and from another feature's `index.ts` only, never from another feature's internal files. Shared code never imports from a feature.
@@ -182,26 +205,26 @@ Tasks that can run in parallel once their "Needs" are merged: 1 and 2; 5, 6, and
   11. **Commits and branches.** One task per branch, named `feat/<task-slug>`. Conventional commit messages (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Each commit leaves `npm test`, `npx tsc --noEmit`, and `npx expo lint` passing.
   12. **Done means verified.** A task is done only after `npx tsc --noEmit`, `npx expo lint`, `npm test`, and the task's Maestro flow pass, with the output shown in the PR.
 
-- [ ] **Step 2: Add the tool-enforced rules to ESLint.**
+- [x] **Step 2: Add the tool-enforced rules to ESLint.**
 
   Rule 3 (no raw hex outside token files): `no-restricted-syntax` on string literals matching `/#[0-9A-Fa-f]{3,8}\b/`, excluding `src/shared/theme/tokens.ts`.
   Rule 2 (feature boundaries): `eslint-plugin-import`'s `no-restricted-paths` (or `eslint-plugin-boundaries` if it fits better), one zone per feature.
   Verify each rule fails on a deliberate violation, then remove the violation.
 
-- [ ] **Step 3: Add the feature skeleton**
+- [x] **Step 3: Add the feature skeleton**
 
   `docs/feature-template/README.md` describes the folder layout in rule 1, with an `index.ts` example. No code, so nothing to import.
 
-- [ ] **Step 4: Point `AGENTS.md` at the rules**
+- [x] **Step 4: Point `AGENTS.md` at the rules**
 
   Add one line near the top: "Repo rules for code, structure, and tests: `docs/engineering-rules.md`. Read it before writing code."
 
-- [ ] **Step 5: Verify**
+- [x] **Step 5: Verify**
 
   Run: `npx tsc --noEmit`, `npx expo lint`
   Expected: pass. Deliberate violations from Step 2 fail as expected, then are removed.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs/engineering-rules.md docs/feature-template AGENTS.md eslint.config.js
@@ -215,14 +238,14 @@ git commit -m "docs: add repo engineering rules and lint boundaries"
 **Branch:** `feat/foundation`
 
 
-**Status: implemented, not yet committed (Step 11 pending).** Notes from the build:
+**Status: done, merged in PR #3.** Notes from the build:
 
 - Installed `@expo-google-fonts/montserrat` and `@expo-google-fonts/inter` too, so all five families from the design are loaded (Step 1 listed three). `fontMap` also has Montserrat Bold, Roboto SemiBold.
-- `tsconfig.json` now sets `"types": ["jest"]`: TypeScript 6 no longer auto-includes `@types/*`, so test files failed to typecheck without it.
-- Places use a single placeholder image (`splash-icon.png`) until the per-place photos exist. Search for `TODO` in `src/shared/data/places.ts`.
+- `tsconfig.json` sets `"types": ["jest"]`: TypeScript 6 no longer auto-includes `@types/*`, so test files failed to typecheck without it.
+- Places use a single placeholder image (`splash-icon.png`) until the per-place photos exist. Search for `TODO` in `src/shared/data/places.ts`. **Still open.**
 - Config, copy, and tokens use the defaults from Open Values (David, `$`, km, English). Dark palette values are derived, not from mockups.
-- Verification: `npm test` 9/9 pass, `npx expo lint` clean. `npx tsc --noEmit` has 1 error, in the Expo starter file `src/components/app-tabs.web.tsx` (ref typing), which exists before Task 0. It is not fixed here; the starter `src/components`, `src/constants`, `src/hooks` and their eslint ignores are still in place and go when Task 1 replaces the tab shell.
-- Not done: Step 11 commit, and a check of the font gate in a development build.
+- The Expo starter files (`src/components`, `src/constants`, `src/hooks`, and the old `app-tabs.web.tsx` tsc error) were removed in Task 1.
+- Not recorded: a check of the font gate in a development build.
 - Local `pnpm` shim was broken (corepack cache missing `pnpm.cjs`); installs ran with `node ~/.cache/node/corepack/v1/pnpm/12.23.0/bin/pnpm.mjs`.
 
 **Files:**
@@ -289,7 +312,7 @@ Tests: token key parity (light and dark have identical keys), `PlaceRepository.g
 Run: `npx tsc --noEmit`, `npx expo lint`, and `npm test`
 Expected: all pass with no errors.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add src/shared jest.config.js e2e app.json package.json pnpm-lock.yaml
@@ -301,6 +324,15 @@ git commit -m "feat: add theme tokens, config, data repository, and jest setup"
 ### Task 1: Tab shell with animated active dot
 
 **Branch:** `feat/tab-bar` (from `feat/foundation`)
+
+**Status: done, merged in PR #4** (branch `noe4400/navigation`). What shipped differs from the file list below:
+
+- The navigator and bar are `NavigationTabs.tsx` and `TabBar.tsx`, with `AnimatedTabIcon.tsx` (icon pop), `ActiveDot.tsx`, pure `dotAnimation.ts` and `tabs.ts`, `icons/TabIcon.tsx` and `icons/paths.ts`, `components/TabPlaceholder.tsx`, and a public `index.ts`. Jest tests cover `dotAnimation` and `tabs`.
+- `src/app/(tabs)/_layout.tsx` renders `NavigationTabs`. The tab routes are placeholders that render `TabPlaceholder` until Tasks 3, 6, 7 and 9.
+- Tabs expose test IDs (`tab-home`, `tab-favorites`, `tab-history`, `tab-profile`), and `e2e/tabs.yaml` covers switching tabs.
+- Reduced motion is respected. The Expo starter code was removed in the same PR.
+- Hiding the tab bar on Details and Booking is not done: those routes do not exist yet. They are added to the root `Stack` in `src/app/_layout.tsx` by Tasks 4–5.
+- Not recorded: the manual development-build check in light and dark (Step 4).
 
 **Files:**
 - Create: `src/app/(tabs)/_layout.tsx` (Expo Router `Tabs` with custom `tabBar`)
@@ -318,11 +350,11 @@ git commit -m "feat: add theme tokens, config, data repository, and jest setup"
 
 Expected once built: switching from tab 1 to tab 3 shrinks the old dot to zero, then grows the new dot under tab 3. The dot never slides across the bar.
 
-- [ ] **Step 2: Implement `ActiveDot`**
+- [x] **Step 2: Implement `ActiveDot`**
 
 Props `{ active: boolean }`. A Reanimated `useSharedValue` for scale, animated with `withTiming` (or `withSpring`) to 1 when active and 0 when not. Use `useAnimatedStyle` for `transform: [{ scale }]`. Each tab renders its own dot.
 
-- [ ] **Step 3: Implement `TabBar` and wire it**
+- [x] **Step 3: Implement `TabBar` and wire it**
 
 Filled black icon when selected, gray outline otherwise, no labels, accessibility labels set. White background with a soft top shadow. Hide the tab bar on the Details and Booking stack screens.
 
@@ -331,11 +363,11 @@ Filled black icon when selected, gray outline otherwise, no labels, accessibilit
 Run: `npx expo run:ios` (or `npx expo run:android`)
 Expected: four tabs, one active dot, the dot animates between tabs. Repeat in dark mode.
 
-- [ ] **Step 5: Verify**
+- [x] **Step 5: Verify**
 
 Run: `npx tsc --noEmit` and `npx expo lint`. Both pass.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/app/(tabs) src/features/navigation
@@ -348,38 +380,25 @@ git commit -m "feat: add tab bar with animated active dot"
 
 **Branch:** `feat/splash` (from `feat/foundation`)
 
-**Files:**
-- Create: `src/features/splash/SplashScreen.tsx`
-- Create: `src/features/splash/components/Globe.tsx` (SVG, animation-ready)
-- Create: `src/features/splash/constants.ts`
-- Modify: `src/app/index.tsx` (renders `SplashScreen` only)
+**Status: done, merged in PR #5** (branch `noe4400/splash-screen`). The shipped splash is richer than the original plan (a static gradient with a placeholder globe), following `docs/superpowers/specs/2026-11-29-splash-screen-design.md`:
+
+- A Rive globe (`assets/rive/splash-globe.riv`, source in `rive/splash-globe/`, watermarked on the current Rive plan) plays one plane lap, leaves a dashed trail, then fires a `done` trigger.
+- A plane-shaped SVG mask window then grows from where the lap ended (Reanimated) to uncover the app. The wordmark, tagline and globe fade out over the first part of the reveal.
+- The splash is an **overlay mounted in `src/app/_layout.tsx`** above the app, not a route. There is no `src/app/index.tsx`. While it is up, the app underneath is hidden from accessibility (so Maestro waits for `tab-home`).
+- **Q1 resolved:** no tap and no fixed delay. The splash clears itself, and reduced motion, a load failure, a timeout, or the reveal safety net all leave it. `onFinish` runs exactly once.
+- Files: `SplashScreen.tsx`, `components/Globe.tsx` (SVG fallback), `components/AnimatedGlobe.tsx` (Rive), `hooks/useSplashFlight.ts`, `hooks/usePlaneReveal.ts`, pure `splashFlight.ts` and `planeHole.ts`, `constants.ts`, `index.ts`. Jest tests cover the flight logic, the geometry, and the screen behavior. Metro has a `riv` asset type, and the native splash color matches the gradient.
+- Maestro: `e2e/splash-to-home.yaml` (the app never gets stuck on the splash). How the animation looks is checked by hand.
+- Not recorded: the side-by-side check against the mockup on a simulator (Step 4).
 
 **Interfaces:**
 - Consumes: `useTheme`, fonts (Task 0)
-- Produces: `SplashScreen` with no props; `Globe` with props `{ size: number }`
+- Produces: `SplashScreen` with props `{ ready?: boolean; onFinish(): void }`; `Globe` with props `{ size: number }`
 
-- [ ] **Step 1: Build the static screen**
-
-`LinearGradient` with `colors={['#0172B2', '#001645']}`, start `{x:0.5,y:0}`, end `{x:0.5,y:1}`. Centered column: a row with "Travel" (Lobster 44px) and `Globe`, then the tagline (Roboto Medium 20px, two lines).
-
-- [ ] **Step 2: Placeholder globe**
-
-`Globe` renders a placeholder SVG until the real asset is pasted. The component takes no animation yet.
-
-- [ ] **Step 3: Navigation**
-
-Build without navigation. Blocked for the final step by Q1: auto-advance after a delay, or wait for a tap. Add that behavior once answered.
-
-- [ ] **Step 4: Verify**
-
-Compare against the mockup on an iPhone-sized simulator. Run `npx tsc --noEmit` and `npx expo lint`. Both pass.
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add src/features/splash src/app/index.tsx
-git commit -m "feat: add splash screen"
-```
+- [x] **Step 1: Build the static screen**: gradient, wordmark, tagline.
+- [x] **Step 2: Globe**: SVG fallback plus the Rive globe.
+- [x] **Step 3: Navigation**: the splash clears itself and uncovers the Home tab (Q1).
+- [ ] **Step 4: Verify** against the mockup on an iPhone-sized simulator (manual check not recorded). `npx tsc --noEmit` and `npx expo lint` passed with the merge.
+- [x] **Step 5: Commit**: `feat(splash): add animated Rive splash with plane reveal`
 
 ---
 
@@ -606,7 +625,7 @@ git commit -m "feat: add details screen"
 - [ ] **Step 1: Heart toggle:** animate scale and fill on press.
 - [ ] **Step 2: Hero transition:** shared element from `PlaceCard` image to `Hero` image (Reanimated shared transition).
 - [ ] **Step 3: Description expand:** animate height with Reanimated.
-- [ ] **Step 4: Reduced motion:** every animation checks `useReducedMotion()` and falls back to no motion (Review Focus item 5).
+- [ ] **Step 4: Reduced motion:** every animation checks `useReduceMotion()` (from `src/shared/motion`) and falls back to no motion (Review Focus item 5).
 - [ ] **Step 5: Verify** on device, run `npx tsc --noEmit` and `npx expo lint`.
 - [ ] **Step 6: Commit** `git commit -m "feat: add motion for heart, hero, and description"`
 
@@ -616,11 +635,11 @@ git commit -m "feat: add details screen"
 
 ```
 main
- └─ feat/repo-rules (Task 0a)
-     └─ feat/foundation (Task 0)
-     ├─ feat/splash (Task 2)
-     ├─ feat/tab-bar (Task 1)
-     │    └─ feat/home (Task 3)
+ └─ feat/repo-rules (Task 0a, merged)
+     └─ feat/foundation (Task 0, merged)
+     ├─ feat/splash (Task 2, merged)
+     ├─ feat/tab-bar (Task 1, merged)
+     │    └─ feat/home (Task 3, next)
      │         ├─ feat/details (Task 4)
      │         │    ├─ feat/booking (Task 5, blocked)
      │         │    └─ feat/history (Task 7, blocked)
@@ -630,4 +649,4 @@ main
 feat/motion (Task 10) after Tasks 1–4
 ```
 
-Tasks 0, 1, 2, 3, and 4 can start now (Task 2's final step waits on Q1, Task 4's Details panel and price unit wait on Q2 and Q3). Blocked tasks are listed with their question in the Task Dependencies table above.
+Tasks 0a, 0, 1 and 2 are merged. Task 3 (Home) is next and can start now; Task 4's Details panel and price unit wait on Q2 and Q3. Blocked tasks are listed with their question in the Task Dependencies table above.
